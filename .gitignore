@@ -1,10 +1,38 @@
-.pytest_cache/
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/
+
+# Virtual envs / Caches
 .venv/
 __pycache__/
-*.toml
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Python artifacts
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+
+# Coverage
+.coverage
+coverage.xml
+
+# Build outputs
+build/
+dist/
+out*/
+outpdf/
+*.so
+*.whl
+
+# Project specific
+mupdf/
 *.pdf
 
-AEGNTS.md
-mupdf/
-out*/
-tests/
+# Keep these tracked (do NOT ignore)
+!pyproject.toml
+!tests/
