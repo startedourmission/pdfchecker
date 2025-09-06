@@ -1,0 +1,8 @@
+{
+  "source_dir": "/Users/chajinwoo/Developments/pdfchecker",
+  "build_dir": "/Users/chajinwoo/Developments/pdfchecker/build/cp311-cp311-macosx_26_0_arm64",
+  "cmake_path": "/Users/chajinwoo/.cache/uv/builds-v0/.tmppPwF9R/lib/python3.11/site-packages/cmake/data/bin/cmake",
+  "skbuild_path": "/Users/chajinwoo/.cache/uv/builds-v0/.tmppPwF9R/lib/python3.11/site-packages/scikit_build_core",
+  "skbuild_version": "0.11.6",
+  "python_executable": "/Users/chajinwoo/.cache/uv/builds-v0/.tmppPwF9R/bin/python"
+}

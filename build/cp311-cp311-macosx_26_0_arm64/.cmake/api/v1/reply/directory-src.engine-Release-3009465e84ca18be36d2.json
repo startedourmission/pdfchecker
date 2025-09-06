@@ -1,0 +1,48 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"install"
+		],
+		"files" : 
+		[
+			"src/engine/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 18,
+				"parent" : 0
+			}
+		]
+	},
+	"installers" : 
+	[
+		{
+			"backtrace" : 1,
+			"component" : "Unspecified",
+			"destination" : "pdfchecker",
+			"paths" : 
+			[
+				{
+					"from" : "src/engine/pdfchecker/_engine.cpython-311-darwin.so",
+					"to" : "pdfchecker/_engine.cpython-311-darwin.so"
+				}
+			],
+			"targetId" : "pdfchecker_engine::@d30147da1c6e0503853c",
+			"targetIndex" : 0,
+			"type" : "target"
+		}
+	],
+	"paths" : 
+	{
+		"build" : "src/engine",
+		"source" : "src/engine"
+	}
+}

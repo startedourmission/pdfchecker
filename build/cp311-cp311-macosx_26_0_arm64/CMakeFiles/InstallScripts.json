@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/chajinwoo/Developments/pdfchecker/build/cp311-cp311-macosx_26_0_arm64/cmake_install.cmake",
+		"/Users/chajinwoo/Developments/pdfchecker/build/cp311-cp311-macosx_26_0_arm64/src/engine/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
