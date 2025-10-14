@@ -50,13 +50,24 @@ double area(const std::vector<Point>& polygon, const std::string& unit) {
 }
 
 #ifndef PDFCHECKER_HAVE_MUPDF
-PixmapCMYK get_cmyk_pixmap(const std::string& /*pdf_path*/, int /*page*/, double /*zoom*/,
-                           const std::optional<std::tuple<double,double,double,double>>& /*box*/) {
+PixmapCMYK get_cmyk_pixmap(const std::string&, int, double,
+                           const std::optional<std::tuple<double,double,double,double>>&,
+                           const std::string&,
+                           const std::vector<std::string>&,
+                           bool) {
     // Dummy: return empty pixmap (MuPDF not linked)
     return PixmapCMYK{0, 0, 4, {}};
 }
 #endif
 
+/**
+ * @brief Retrieves the dimensions of a PDF page.
+ *
+ * @param pdf_path The file path to the PDF.
+ * @param page The page number to measure (1-based).
+ * @return A pair of integers representing the page's width and height in points.
+ *         Returns {0, 0} if the page is unavailable.
+ */
 std::pair<int,int> page_size(const std::string& pdf_path, int page)
 {
 #if defined(PDFCHECKER_HAVE_MUPDF)
@@ -77,6 +88,16 @@ std::pair<int,int> page_size(const std::string& pdf_path, int page)
 #endif
 }
 
+/**
+ * @brief Lists the spot colors on a PDF page.
+ *
+ * This function enumerates all spot color separations on a given page,
+ * excluding the standard process colors (CMYK).
+ *
+ * @param pdf_path The file path to the PDF.
+ * @param page The page number to inspect (1-based).
+ * @return A vector of strings, each containing the name of a spot color.
+ */
 std::vector<std::string> page_spots(const std::string& pdf_path, int page)
 {
 #if defined(PDFCHECKER_HAVE_MUPDF)
@@ -109,7 +130,22 @@ std::vector<std::string> page_spots(const std::string& pdf_path, int page)
 } // namespace pdfchecker
 
 PYBIND11_MODULE(_engine, m) {
-    m.doc() = "pdfchecker engine stubs";
+    m.doc() = R"pbdoc(
+        pdfchecker C++ engine
+        -----------------------
+        .. currentmodule:: pdfchecker._engine
+        .. autosummary::
+           :toctree: _generate
+           ink_coverage
+           add_text_annotation
+           add_highlight_annotation
+           distance
+           area
+           get_cmyk_pixmap
+           page_size
+           page_spots
+           export_preview_pdf
+    )pbdoc";
 
     py::class_<Point>(m, "Point")
         .def(py::init<double,double>())
@@ -141,9 +177,11 @@ PYBIND11_MODULE(_engine, m) {
     m.def("area", &area, py::arg("polygon"), py::arg("unit") = "pt",
           "Polygon area in pt^2 or mm^2");
 
-    m.def("get_cmyk_pixmap", &get_cmyk_pixmap,
+    m.def("get_cmyk_pixmap",
+          static_cast<PixmapCMYK (*)(const std::string&, int, double, const std::optional<std::tuple<double,double,double,double>>&, const std::string&, const std::vector<std::string>&, bool)>(&get_cmyk_pixmap),
           py::arg("pdf_path"), py::arg("page") = 1, py::arg("zoom") = 1.0,
-          py::arg("box") = py::none(), py::arg("channels_mask") = std::string(),
+          py::arg("box") = py::none(),
+          py::arg("channels_mask") = std::string(),
           py::arg("spot_allow") = std::vector<std::string>{},
           py::arg("simulate_overprint") = false,
           "Get CMYK pixmap for a page (dummy empty pixmap)");

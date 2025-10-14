@@ -6,18 +6,24 @@
 
 namespace pdfchecker {
 
+#if defined(PDFCHECKER_HAVE_MUPDF)
+/**
+ * @brief Saves the modified PDF document.
+ *
+ * @param ctx The MuPDF context.
+ * @param doc The MuPDF document.
+ * @param out The output file path.
+ * @return True if the document was saved successfully, false otherwise.
+ */
 static bool save_pdf(fz_context* ctx, fz_document* doc, const std::string& out)
 {
-#if defined(PDFCHECKER_HAVE_MUPDF)
     pdf_document* pdoc = pdf_specifics(ctx, doc);
     if (!pdoc) return false;
     if (out.empty()) return false;
     pdf_save_document(ctx, pdoc, out.c_str(), &pdf_default_write_options);
     return true;
-#else
-    (void)ctx; (void)doc; (void)out; return false;
-#endif
 }
+#endif
 
 bool add_text_annotation(const std::string& pdf_path, int page,
                          Point pos, const std::string& text,

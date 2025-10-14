@@ -45,11 +45,35 @@ def ink_coverage(
     stat: str = "mean",  # "mean" or "max"
     tac: bool = False,    # include total area coverage stats
 ) -> Dict[str, float]:
-    """Estimate channel coverage (%) using CMYK pixmap.
+    """
+    Estimates ink coverage of a PDF page using a CMYK pixmap.
 
-    - stat: "mean" (per-channel average %) or "max" (per-channel max %)
-    - c/m/y/k: channel on/off (affects TAC and reported channel values)
-    - tac: include total area coverage as keys TAC_mean/TAC_max
+    This function renders a PDF page to a CMYK pixmap and computes the
+    ink coverage for each channel (Cyan, Magenta, Yellow, Black). It can
+    calculate either the mean or maximum coverage and can optionally
+    include Total Area Coverage (TAC) statistics.
+
+    If the C++ engine is not available, it returns a dictionary with
+    zero values for all channels.
+
+    Args:
+        pdf_path: The file path to the PDF.
+        page: The page number to analyze (1-based).
+        box: An optional tuple (x0, y0, x1, y1) defining a crop box
+             in points.
+        zoom: The zoom factor for rendering the pixmap.
+        c: If True, enables the Cyan channel.
+        m: If True, enables the Magenta channel.
+        y: If True, enables the Yellow channel.
+        k: If True, enables the Black channel.
+        stat: The statistic to compute: 'mean' for average coverage or
+              'max' for maximum coverage.
+        tac: If True, includes Total Area Coverage (TAC) statistics in
+             the output.
+
+    Returns:
+        A dictionary mapping channel names (e.g., "C", "M", "Y", "K")
+        and TAC keys to their respective coverage percentages.
     """
     # Prefer pixmap-based computation for real values
     if HAVE_ENGINE and _get_cmyk_pixmap is not None:
@@ -126,6 +150,24 @@ def add_text_annotation(
     text: str,
     output_path: str = "",
 ) -> bool:
+    """
+    Adds a text annotation to a specified page in a PDF.
+
+    This function calls the underlying C++ engine to add a text annotation
+    at a given position. If the engine is not available, it provides a
+    fallback that returns True without modifying the file.
+
+    Args:
+        pdf_path: The file path to the PDF.
+        page: The page number to annotate (1-based).
+        pos: A tuple (x, y) representing the coordinates for the annotation.
+        text: The text content of the annotation.
+        output_path: The path to save the modified PDF.
+
+    Returns:
+        True if the annotation was added successfully (or if the engine
+        is not available), False otherwise.
+    """
     if HAVE_ENGINE and _add_text_annotation is not None:
         return _add_text_annotation(pdf_path, page, _Point(pos[0], pos[1]), text, output_path)
     # Fallback: pretend success without I/O
@@ -138,12 +180,45 @@ def add_highlight_annotation(
     rects: Sequence[Tuple[float, float, float, float]],
     output_path: str,
 ) -> bool:
+    """
+    Adds a highlight annotation to a specified page in a PDF.
+
+    This function calls the C++ engine to add one or more highlight
+    annotations defined by a sequence of rectangles. If the engine is
+    not available, it returns False.
+
+    Args:
+        pdf_path: The file path to the PDF.
+        page: The page number to annotate (1-based).
+        rects: A sequence of tuples, where each tuple (x0, y0, x1, y1)
+               defines a rectangle to be highlighted.
+        output_path: The path to save the modified PDF.
+
+    Returns:
+        True if the annotation was added successfully, False otherwise.
+    """
     if HAVE_ENGINE and _add_highlight_annotation is not None:
         return _add_highlight_annotation(pdf_path, page, list(rects), output_path)
     return False
 
 
 def distance(a: Tuple[float, float], b: Tuple[float, float], unit: str = "pt") -> float:
+    """
+    Calculates the distance between two points.
+
+    This function computes the Euclidean distance between two points (a and b).
+    It can return the result in either points ('pt') or millimeters ('mm').
+    It uses the C++ engine if available; otherwise, it falls back to a
+    pure Python implementation.
+
+    Args:
+        a: A tuple (x, y) representing the first point.
+        b: A tuple (x, y) representing the second point.
+        unit: The desired unit for the return value ('pt' or 'mm').
+
+    Returns:
+        The distance between the two points in the specified unit.
+    """
     if HAVE_ENGINE and _distance is not None:
         return _distance({"x": a[0], "y": a[1]}, {"x": b[0], "y": b[1]}, unit)
     # Fallback: compute in Python
@@ -156,6 +231,22 @@ def distance(a: Tuple[float, float], b: Tuple[float, float], unit: str = "pt") -
 
 
 def area(polygon: Sequence[Tuple[float, float]], unit: str = "pt") -> float:
+    """
+    Calculates the area of a polygon.
+
+    This function computes the area of a polygon defined by a sequence of
+    vertices. It can return the result in square points ('pt') or square
+    millimeters ('mm'). It uses the C++ engine if available; otherwise,
+    it falls back to a pure Python implementation using the shoelace formula.
+
+    Args:
+        polygon: A sequence of tuples, where each tuple (x, y) is a vertex
+                 of the polygon.
+        unit: The desired unit for the return value ('pt' or 'mm').
+
+    Returns:
+        The area of the polygon in the specified unit.
+    """
     if HAVE_ENGINE and _area is not None:
         return _area([{"x": x, "y": y} for x, y in polygon], unit)
     # Fallback: shoelace formula
@@ -184,8 +275,27 @@ def get_cmyk_pixmap(
     spots: Optional[Sequence[str]] = None,
     overprint: bool = False,
 ) -> Tuple[int, int, int, bytes]:
-    """Return (width, height, channels, data) where data is CMYK bytes.
-    Fallback returns (0,0,4,b"").
+    """
+    Renders a PDF page to a CMYK pixmap.
+
+    This function calls the C++ engine to render a specified PDF page into
+    a CMYK pixmap. It allows for options such as zooming, cropping, channel
+    selection, and overprint simulation. If the engine is not available,
+    it returns an empty pixmap.
+
+    Args:
+        pdf_path: The file path to the PDF.
+        page: The page number to render (1-based).
+        zoom: The zoom factor for rendering.
+        box: An optional tuple (x0, y0, x1, y1) to define a crop box.
+        channels: An optional string to mask channels (e.g., "cmy").
+        spots: An optional sequence of spot color names to include.
+        overprint: If True, simulates overprinting.
+
+    Returns:
+        A tuple containing the pixmap's width, height, number of channels,
+        and a bytes object with the raw pixel data. If the engine is not
+        available, it returns (0, 0, 4, b"").
     """
     if HAVE_ENGINE and _get_cmyk_pixmap is not None:
         pm = _get_cmyk_pixmap(pdf_path, page, zoom, box, (channels or ""), list(spots or ()), bool(overprint))
@@ -194,6 +304,20 @@ def get_cmyk_pixmap(
 
 
 def list_spots(pdf_path: str, page: int = 1) -> List[str]:
+    """
+    Lists the spot colors found on a specified PDF page.
+
+    This function calls the C++ engine to identify and return the names
+    of all spot colors present on a given page. If the engine is not
+    available or an error occurs, it returns an empty list.
+
+    Args:
+        pdf_path: The file path to the PDF.
+        page: The page number to inspect (1-based).
+
+    Returns:
+        A list of strings, where each string is the name of a spot color.
+    """
     if _page_spots is not None:
         try:
             return list(_page_spots(pdf_path, page))
@@ -212,6 +336,26 @@ def export_preview_pdf(
     spots: Optional[Sequence[str]] = None,
     overprint: bool = False,
 ) -> bool:
+    """
+    Exports a rendered preview of a PDF page as a new PDF file.
+
+    This function uses the C++ engine to render a preview of a specific
+    PDF page with various options, such as channel masking and overprint
+    simulation. The rendered output is then saved as a single-page PDF.
+
+    Args:
+        pdf_path: The file path to the source PDF.
+        output_pdf: The file path to save the output PDF.
+        page: The page number to render (1-based).
+        zoom: The zoom factor for rendering.
+        box: An optional tuple (x0, y0, x1, y1) to define a crop box.
+        channels: An optional string to mask channels (e.g., "cmy").
+        spots: An optional sequence of spot color names to include.
+        overprint: If True, simulates overprinting.
+
+    Returns:
+        True if the export was successful, False otherwise.
+    """
     if _export_preview_pdf is None:
         return False
     return bool(

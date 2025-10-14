@@ -1,34 +1,83 @@
 # pdfchecker
 
-A minimal, CLI-first PDF print checking tool designed to replace a subset of Acrobat Pro features for print workflows.
+`pdfchecker` is a command-line tool for inspecting and verifying PDF files for print production. It provides a lightweight, scriptable alternative to graphical applications like Adobe Acrobat Pro for common prepress tasks.
 
-Stage 1 (this repo) provides:
-- CLI scaffold using `typer`
-- Python wrappers that fall back to pure Python stubs
-- pybind11/C++ stubs and CMake integration for future MuPDF + lcms2 engine
-- Minimal tests for preview/annotate/measure logic
+## Features
 
-Usage
-- Install editable: `pip install -e .` (requires Python 3.9+)
-- CLI: `pdfchecker --help`
+- **Ink Coverage Analysis**: Estimate CMYK and spot color ink coverage to prevent printing errors.
+- **Color Separations**: Preview individual color channels (CMYK) and spot colors.
+- **Overprint Simulation**: Visualize how overlapping inks will appear when printed.
+- **Annotations**: Add text and highlight annotations to PDF files.
+- **Measurements**: Calculate distances and areas within a PDF document.
+- **Extensible Engine**: Built with a C++ core and Python bindings for high performance and flexibility.
 
-Commands
-- `view`: prints basic info (stub)
-- `preview`: returns CMYK ink-coverage (stub zeros)
-- `annotate`: adds text annotation (stub success)
-- `measure`: distance computation in `pt` or `mm`
+## Setup and Installation
 
-Build the engine (optional)
-- This stage ships a C++ extension skeleton. To build wheels or the extension locally:
-  - `pip install .` or `pip wheel .`
-  - Requires a C++17 compiler and CMake 3.18+
-  - MuPDF and lcms2 integration will be added in later stages.
+### Prerequisites
 
-Roadmap
-1. Wire MuPDF to render CMYK pixmaps
-2. Channel on/off and ink coverage
-3. Annotation read/write
-4. Measurement refinements
-5. Spot color/overprint structure
-6. Wheels and PyPI
+- Python 3.9 or higher
+- A C++17 compatible compiler (e.g., GCC, Clang, MSVC)
+- CMake 3.18 or higher
+
+### Installation
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/your-username/pdfchecker.git
+   cd pdfchecker
+   ```
+
+2. **Install the package:**
+   For development, it is recommended to install the package in editable mode. This will build the C++ extension and install the Python package.
+   ```bash
+   pip install -e .
+   ```
+
+## Usage
+
+The `pdfchecker` tool is operated through a command-line interface. You can see a full list of commands and options by running:
+
+```bash
+pdfchecker --help
+```
+
+### Examples
+
+#### View PDF Information
+
+To display basic information about a PDF file, use the `view` command.
+
+```bash
+pdfchecker view my_document.pdf
+```
+
+#### Preview Ink Coverage
+
+To analyze the ink coverage on the first page of a PDF, use the `preview` command.
+
+```bash
+pdfchecker preview my_document.pdf --page 1
+```
+
+This will output the mean ink coverage for each CMYK channel. You can also export color separations as PNG images:
+
+```bash
+pdfchecker preview my_document.pdf --export-dir ./separations
+```
+
+#### Add Annotations
+
+To add a text annotation to a PDF, use the `annotate text` subcommand.
+
+```bash
+pdfchecker annotate text my_document.pdf --text "Check this" --output annotated.pdf
+```
+
+#### Measure Distances
+
+To measure the distance between two points on a page, use the `measure` command.
+
+```bash
+pdfchecker measure --x1 10 --y1 10 --x2 100 --y2 100 --unit mm
+```
 
