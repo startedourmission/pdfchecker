@@ -6,7 +6,13 @@ app = typer.Typer(help="PDF print checking CLI")
 
 @app.callback()
 def version_callback():
-    """Placeholder for global options later."""
+    """
+    Provides a placeholder for global options.
+
+    This function is registered as a callback to the main Typer application.
+    It can be used in the future to implement global command-line options,
+    such as a `--version` flag.
+    """
     pass
 
 
@@ -16,7 +22,18 @@ def view(
     page: int = typer.Option(1, help="Page number (1-based)"),
     zoom: float = typer.Option(1.0, help="Zoom factor"),
 ):
-    """Viewer stub: prints basic info."""
+    """
+    Displays basic information about a PDF file.
+
+    This command serves as a placeholder for a future GUI-based viewer.
+    Currently, it prints a message acknowledging the request with the
+    specified file, page, and zoom level.
+
+    Args:
+        pdf: The file path to the PDF.
+        page: The page number to view (1-based).
+        zoom: The zoom factor for viewing.
+    """
     # No GUI yet; we just acknowledge the request.
     typer.echo(f"Viewing {pdf} page {page} at {zoom}x (stub)")
 
@@ -42,7 +59,35 @@ def preview(
     spot_coverage: bool = typer.Option(False, help="Report per-spot TAC_mean (%) by rendering each spot alone"),
     export_pdf_dir: str = typer.Option("", help="Export previews as PDF pages to this directory"),
 ):
-    """Output preview: CMYK ink coverage (approx via CMYK pixmap)."""
+    """
+    Analyzes and previews CMYK ink coverage of a PDF page.
+
+    This function computes ink coverage statistics from a rendered CMYK
+    pixmap of the specified page. It can also export color separations
+    and composite views as PNG or PDF files.
+
+    Args:
+        pdf: The file path to the PDF.
+        page: The page number to analyze (1-based).
+        zoom: The zoom factor for rendering the page pixmap.
+        box: An optional crop box as a string of four comma-separated
+             numbers (x0,y0,x1,y1) in points.
+        c: Toggles the Cyan channel.
+        m: Toggles the Magenta channel.
+        y: Toggles the Yellow channel.
+        k: Toggles the Black channel.
+        stat: The statistic to compute for ink coverage ('mean' or 'max').
+        tac: If True, includes Total Area Coverage (TAC) in the output.
+        export_dir: If specified, exports separations as PNG files to this
+                    directory.
+        export_prefix: The filename prefix for exported separation files.
+        composite: If True, also exports a composite preview (RGB PNG or PDF).
+        combos: Comma-separated channel combinations to export (e.g., 'cm,ckm').
+        spots: Semicolon-separated spot color names to include in the preview.
+        overprint: If True, simulates overprinting for spot colors and composites.
+        spot_coverage: If True, reports the Total Area Coverage (TAC) for each spot color.
+        export_pdf_dir: If specified, exports previews as PDF pages to this directory.
+    """
     box_t = None
     if box:
         try:
@@ -143,7 +188,20 @@ def annotate_text(
     text: str = typer.Option("Note", help="Annotation text"),
     output: str = typer.Option(..., help="Output PDF path"),
 ):
-    """Add a text note annotation at (x,y)."""
+    """
+    Adds a text annotation to a specified PDF page.
+
+    This command places a text note at a given (x, y) coordinate on the
+    page and saves the modified PDF to a new file.
+
+    Args:
+        pdf: The file path to the PDF.
+        page: The page number to annotate (1-based).
+        x: The X-coordinate for the annotation, in points.
+        y: The Y-coordinate for the annotation, in points.
+        text: The text content of the annotation.
+        output: The file path to save the annotated PDF.
+    """
     ok = wrappers.add_text_annotation(pdf, page, (x, y), text, output)
     typer.echo("Annotation added" if ok else "Failed to add annotation")
 
@@ -155,7 +213,20 @@ def annotate_highlight(
     rects: str = typer.Option(..., help="Semicolon-separated rects x0,y0,x1,y1;... in pt"),
     output: str = typer.Option(..., help="Output PDF path"),
 ):
-    """Add highlight annotation(s) covering given rects."""
+    """
+    Adds one or more highlight annotations to a specified PDF page.
+
+    This command applies highlights to the areas defined by a series of
+    rectangles and saves the result to a new PDF file.
+
+    Args:
+        pdf: The file path to the PDF.
+        page: The page number to annotate (1-based).
+        rects: A string of semicolon-separated rectangles, where each
+               rectangle is defined by four comma-separated numbers
+               (x0,y0,x1,y1) in points.
+        output: The file path to save the annotated PDF.
+    """
     rect_list = []
     try:
         for part in rects.split(";"):
@@ -177,7 +248,19 @@ def measure(
     y2: float = typer.Option(4.0, help="y2 (pt)"),
     unit: str = typer.Option("pt", help="pt or mm"),
 ):
-    """Measure distance between two points."""
+    """
+    Measures the distance between two points.
+
+    This command calculates the Euclidean distance between two points (x1, y1)
+    and (x2, y2) and displays the result in either points or millimeters.
+
+    Args:
+        x1: The X-coordinate of the first point, in points.
+        y1: The Y-coordinate of the first point, in points.
+        x2: The X-coordinate of the second point, in points.
+        y2: The Y-coordinate of the second point, in points.
+        unit: The unit of measurement for the result ('pt' or 'mm').
+    """
     d = wrappers.distance((x1, y1), (x2, y2), unit=unit)
     typer.echo(f"Distance: {d:.3f} {unit}")
 
